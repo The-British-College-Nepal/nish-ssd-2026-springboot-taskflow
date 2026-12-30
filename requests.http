@@ -1,0 +1,76 @@
+### ==========================================================
+### TaskFlow API — IntelliJ Built-in HTTP Client Requests
+### Click the green ▶ icon beside any request to run it!
+### ==========================================================
+
+### [Step 1] Public Health Check
+GET http://localhost:8080/api/health
+Accept: application/json
+
+### [Step 2] Create a Task (Valid)
+POST http://localhost:8080/api/tasks
+Content-Type: application/json
+Authorization: Basic alice password
+
+{
+  "title": "Learn Spring Boot DI",
+  "description": "Understand IoC, @Service, and Constructor Injection",
+  "status": "TODO",
+  "dueDate": "2027-01-15"
+}
+
+### [Step 2] Create a Task (Invalid -> Expect 400 Bad Request)
+POST http://localhost:8080/api/tasks
+Content-Type: application/json
+Authorization: Basic alice password
+
+{
+  "title": "Hi",
+  "description": "Title is too short (< 3 chars)"
+}
+
+### [Step 2] List All Tasks
+GET http://localhost:8080/api/tasks
+Authorization: Basic alice password
+
+### [Step 2] Get Missing Task (Expect 404 Not Found)
+GET http://localhost:8080/api/tasks/9999
+Authorization: Basic alice password
+
+### [Step 3] Create a Project (ADMIN required in Step 5!)
+POST http://localhost:8080/api/projects
+Content-Type: application/json
+Authorization: Basic admin admin123
+
+{
+  "name": "Spring Boot Bootcamp",
+  "description": "Java 25 + AI-Assisted Backend Engineering"
+}
+
+### [Step 3] List Tasks Filtered by Status
+GET http://localhost:8080/api/tasks?status=TODO
+Authorization: Basic alice password
+
+### [Step 4] OpenAPI Spec & Actuator Health
+GET http://localhost:8080/actuator/health
+
+### [Step 5] Security Test: Unauthenticated (Expect 401 Unauthorized)
+GET http://localhost:8080/api/tasks
+
+### [Step 5] Security Test: USER tries ADMIN action (Expect 403 Forbidden)
+POST http://localhost:8080/api/projects
+Content-Type: application/json
+Authorization: Basic alice password
+
+{
+  "name": "Should Fail With 403",
+  "description": "alice only has ROLE_USER"
+}
+
+### [Step 6] Race Condition Demo: Alice claims Task #1 (Expect 200 OK)
+POST http://localhost:8080/api/tasks/1/claim
+Authorization: Basic alice password
+
+### [Step 6] Race Condition Demo: Bob tries to claim Task #1 (Expect 409 Conflict)
+POST http://localhost:8080/api/tasks/1/claim
+Authorization: Basic bob password

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow — Spring Boot Visual Concept Simulator (Java 25)</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-border: #1f2937;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1rem 4rem;
+    }
+    .container { max-width: 1020px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 2.5rem; }
+    .badge {
+      display: inline-block; padding: 0.25rem 0.75rem; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--cyan); font-size: 0.8rem; font-weight: 600; margin-bottom: 0.75rem;
+    }
+    h1 { font-size: 2.1rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.5rem; }
+    header p { color: var(--muted); max-width: 680px; margin: 0 auto; }
+
+    .section {
+      background: rgba(17, 24, 39, 0.85);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .section h2 { font-size: 1.35rem; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.5rem; }
+    .section .subtitle { color: var(--muted); font-size: 0.92rem; margin-bottom: 1.25rem; }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.25rem; }
+    button {
+      background: #1e293b; color: var(--text); border: 1px solid #334155;
+      padding: 0.55rem 1rem; border-radius: 10px; cursor: pointer;
+      font-weight: 600; font-size: 0.88rem; transition: all 0.2s ease;
+    }
+    button:hover { border-color: var(--cyan); transform: translateY(-1px); }
+    button.primary { background: #0284c7; border-color: #38bdf8; }
+    button.danger { background: #7f1d1d; border-color: #ef4444; }
+    button.success { background: #065f46; border-color: #34d399; }
+    button.active { outline: 2px solid var(--cyan); background: #0f172a; }
+
+    /* Pipeline Visualizer */
+    .pipeline {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.65rem;
+      margin: 1rem 0;
+    }
+    @media (max-width: 780px) { .pipeline { grid-template-columns: repeat(2, 1fr); } }
+    .node {
+      background: #0f172a; border: 2px solid #334155; border-radius: 12px;
+      padding: 0.9rem 0.6rem; text-align: center; transition: all 0.3s ease;
+    }
+    .node .title { font-weight: 700; font-size: 0.85rem; margin-bottom: 0.2rem; }
+    .node .desc { font-size: 0.72rem; color: var(--muted); }
+    .node.lit-req { border-color: var(--cyan); box-shadow: 0 0 18px rgba(56, 189, 248, 0.45); transform: scale(1.04); }
+    .node.lit-res { border-color: var(--emerald); box-shadow: 0 0 18px rgba(52, 211, 153, 0.45); transform: scale(1.04); }
+    .node.lit-err { border-color: var(--rose); box-shadow: 0 0 18px rgba(251, 113, 133, 0.55); transform: scale(1.04); }
+
+    .log-box {
+      background: #020617; border: 1px solid #1e293b; border-radius: 10px;
+      padding: 0.9rem 1rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem; min-height: 92px; color: #cbd5e1; white-space: pre-wrap;
+    }
+    .log-ok { color: var(--emerald); }
+    .log-warn { color: var(--amber); }
+    .log-err { color: var(--rose); }
+    .log-info { color: var(--cyan); }
+
+    /* Race Condition Grid */
+    .race-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    @media (max-width: 700px) { .race-grid { grid-template-columns: 1fr; } }
+    .thread-card {
+      background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 1rem;
+    }
+    .thread-card h3 { font-size: 0.95rem; margin-bottom: 0.5rem; }
+    .db-row {
+      background: #020617; border: 1px dashed #475569; border-radius: 10px;
+      padding: 0.75rem 1rem; font-family: monospace; font-size: 0.85rem;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .pill { padding: 0.15rem 0.55rem; border-radius: 6px; font-weight: 700; font-size: 0.78rem; }
+    .pill-blue { background: rgba(56,189,248,0.18); color: var(--cyan); }
+    .pill-green { background: rgba(52,211,153,0.18); color: var(--emerald); }
+    .pill-red { background: rgba(251,113,133,0.18); color: var(--rose); }
+    .pill-amber { background: rgba(251,191,36,0.18); color: var(--amber); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">Java 25 LTS · Spring Boot 3.5 · AI-Assisted Bootcamp</div>
+      <h1>TaskFlow Interactive Concept Simulator</h1>
+      <p>Click through each live animation to see how Spring Boot handles HTTP requests, Security 6 roles, and JPA <code>@Version</code> concurrency control.</p>
+    </header>
+
+    <!-- 1. REQUEST LIFECYCLE -->
+    <section class="section">
+      <h2>1. Spring Boot Request Lifecycle &amp; Layered Architecture</h2>
+      <p class="subtitle">Watch an HTTP <code>POST /api/tasks</code> request travel through IoC-injected layers and return a Java <code>record</code> DTO.</p>
+      <div class="controls">
+        <button class="primary" onclick="runLifecycle(true)">▶ Send Valid POST /api/tasks (201)</button>
+        <button class="danger" onclick="runLifecycle(false)">▶ Send Invalid Title "Hi" (400 @Valid)</button>
+      </div>
+      <div class="pipeline" id="lifecycle-nodes">
+        <div class="node" id="lc-0"><div class="title">HTTP Client</div><div class="desc">requests.http</div></div>
+        <div class="node" id="lc-1"><div class="title">SecurityFilter</div><div class="desc">AuthN / AuthZ</div></div>
+        <div class="node" id="lc-2"><div class="title">@RestController</div><div class="desc">@Valid DTO</div></div>
+        <div class="node" id="lc-3"><div class="title">@Service</div><div class="desc">@Transactional</div></div>
+        <div class="node" id="lc-4"><div class="title">JpaRepository</div><div class="desc">Hibernate SQL</div></div>
+        <div class="node" id="lc-5"><div class="title">H2 Database</div><div class="desc">tasks table</div></div>
+      </div>
+      <div class="log-box" id="lc-log">Click a button above to animate the request flow...</div>
+    </section>
+
+    <!-- 2. SPRING SECURITY 6 -->
+    <section class="section">
+      <h2>2. Spring Security 6: Authentication (401) vs. Authorization (403)</h2>
+      <p class="subtitle">Pick a caller and an endpoint to watch the <code>SecurityFilterChain</code> + <code>@PreAuthorize</code> make a decision.</p>
+      <div class="controls">
+        <button class="active" data-user="anon" onclick="selectUser('anon', this)">👤 Anonymous</button>
+        <button data-user="alice" onclick="selectUser('alice', this)">👩‍💻 alice (ROLE_USER)</button>
+        <button data-user="admin" onclick="selectUser('admin', this)">🛡️ admin (ROLE_ADMIN)</button>
+      </div>
+      <div class="controls">
+        <button class="primary" onclick="runSecurity('/api/health', 'GET', 'PUBLIC')">GET /api/health (Public)</button>
+        <button class="primary" onclick="runSecurity('/api/tasks', 'GET', 'USER')">GET /api/tasks (Authenticated)</button>
+        <button class="primary" onclick="runSecurity('/api/projects', 'POST', 'ADMIN')">POST /api/projects (ADMIN only)</button>
+        <button class="primary" onclick="runSecurity('/api/tasks/1', 'DELETE', 'ADMIN')">DELETE /api/tasks/1 (ADMIN only)</button>
+      </div>
+      <div class="log-box" id="sec-log">Choose a user and click an endpoint to simulate Spring Security 6...</div>
+    </section>
+
+    <!-- 3. RACE CONDITION SIMULATOR -->
+    <section class="section">
+      <h2>3. Step 6 Race Condition: Naive Claim vs. <code>@Version</code> Optimistic Locking</h2>
+      <p class="subtitle">Simulate <strong>alice</strong> and <strong>bob</strong> clicking <code>POST /api/tasks/1/claim</code> at the exact same millisecond.</p>
+      <div class="controls">
+        <button class="danger" onclick="runRace(false)">💥 Run WITHOUT @Version (Race Condition!)</button>
+        <button class="success" onclick="runRace(true)">🛡️ Run WITH @Version (Safe 409 Conflict)</button>
+      </div>
+      <div class="db-row" id="db-state">
+        <span>DB Row <code>tasks[id=1]</code></span>
+        <span>assigned_to: <strong id="db-owner">NULL</strong></span>
+        <span>status: <strong id="db-status">TODO</strong></span>
+        <span>version: <strong id="db-version">0</strong></span>
+      </div>
+      <div class="race-grid">
+        <div class="thread-card">
+          <h3>🧵 Thread 1 — <code>alice</code></h3>
+          <div class="log-box" id="t1-log">Waiting...</div>
+        </div>
+        <div class="thread-card">
+          <h3>🧵 Thread 2 — <code>bob</code></h3>
+          <div class="log-box" id="t2-log">Waiting...</div>
+        </div>
+      </div>
+      <div class="log-box" id="race-summary">Click a simulation button above to see what happens inside H2/Hibernate!</div>
+    </section>
+  </div>
+
+  <script>
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    function clearLifecycle() {
+      for (let i = 0; i < 6; i++) {
+        document.getElementById('lc-' + i).className = 'node';
+      }
+    }
+
+    async function runLifecycle(valid) {
+      clearLifecycle();
+      const log = document.getElementById('lc-log');
+      log.innerHTML = '';
+      const append = (cls, msg) => { log.innerHTML += `<span class="${cls}">${msg}</span>\n`; };
+
+      const steps = valid
+        ? [
+            [0, 'lit-req', 'log-info', '→ Client sends POST /api/tasks {"title":"Learn Spring Boot"}'],
+            [1, 'lit-req', 'log-info', '→ SecurityFilterChain verifies Basic Auth credentials (alice)'],
+            [2, 'lit-req', 'log-info', '→ TaskController validates CreateTaskRequest via @Valid ✔'],
+            [3, 'lit-req', 'log-info', '→ TaskService opens @Transactional boundary & builds Task entity'],
+            [4, 'lit-req', 'log-info', '→ TaskRepository (Hibernate) generates INSERT INTO tasks (...)'],
+            [5, 'lit-res', 'log-ok',   '✔ H2 Database persists row id=1 and commits transaction'],
+            [2, 'lit-res', 'log-ok',   '← TaskController maps Entity -> TaskResponse record DTO'],
+            [0, 'lit-res', 'log-ok',   '← Client receives HTTP 201 Created + JSON body']
+          ]
+        : [
+            [0, 'lit-req', 'log-info', '→ Client sends POST /api/tasks {"title":"Hi"}'],
+            [1, 'lit-req', 'log-info', '→ SecurityFilterChain verifies credentials ✔'],
+            [2, 'lit-err', 'log-err',  '✗ @Valid FAILS on CreateTaskRequest (@Size min=3)!'],
+            [0, 'lit-err', 'log-err',  '← GlobalExceptionHandler returns HTTP 400 Bad Request {"fields":{"title":"Title must be between 3 and 100 characters"}}']
+          ];
+
+      for (const [idx, cls, logCls, msg] of steps) {
+        clearLifecycle();
+        document.getElementById('lc-' + idx).classList.add(cls);
+        append(logCls, msg);
+        await sleep(550);
+      }
+    }
+
+    let currentUser = 'anon';
+    function selectUser(user, btn) {
+      currentUser = user;
+      document.querySelectorAll('[data-user]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    async function runSecurity(path, method, required) {
+      const log = document.getElementById('sec-log');
+      log.innerHTML = `<span class="log-info">→ Incoming ${method} ${path} as [${currentUser.toUpperCase()}]</span>\n`;
+      await sleep(350);
+
+      if (required === 'PUBLIC') {
+        log.innerHTML += `<span class="log-ok">✔ Matched permitAll() rule in SecurityFilterChain</span>\n`;
+        log.innerHTML += `<span class="log-ok">✅ Result: HTTP 200 OK (Public endpoint)</span>`;
+        return;
+      }
+
+      if (currentUser === 'anon') {
+        log.innerHTML += `<span class="log-err">✗ AuthenticationFilter: No Authorization header found!</span>\n`;
+        log.innerHTML += `<span class="log-err">❌ Result: HTTP 401 Unauthorized ("Who are you? Please authenticate.")</span>`;
+        return;
+      }
+
+      log.innerHTML += `<span class="log-ok">✔ AuthenticationFilter: BCrypt password matched for "${currentUser}"</span>\n`;
+      await sleep(350);
+
+      if (required === 'ADMIN' && currentUser !== 'admin') {
+        log.innerHTML += `<span class="log-warn">⛔ @PreAuthorize("hasRole('ADMIN')"): "${currentUser}" only has ROLE_USER!</span>\n`;
+        log.innerHTML += `<span class="log-warn">⛔ Result: HTTP 403 Forbidden ("We know who you are, but you lack permission.")</span>`;
+      } else {
+        log.innerHTML += `<span class="log-ok">✔ Authorization passed (${required} satisfied)</span>\n`;
+        log.innerHTML += `<span class="log-ok">✅ Result: HTTP ${method === 'POST' ? '201 Created' : method === 'DELETE' ? '204 No Content' : '200 OK'}</span>`;
+      }
+    }
+
+    async function runRace(withVersion) {
+      const t1 = document.getElementById('t1-log');
+      const t2 = document.getElementById('t2-log');
+      const sum = document.getElementById('race-summary');
+      const owner = document.getElementById('db-owner');
+      const status = document.getElementById('db-status');
+      const ver = document.getElementById('db-version');
+
+      owner.textContent = 'NULL';
+      status.textContent = 'TODO';
+      ver.textContent = withVersion ? '0' : 'N/A';
+      t1.innerHTML = ''; t2.innerHTML = ''; sum.innerHTML = 'Running CountDownLatch: releasing both threads simultaneously...';
+
+      await sleep(400);
+      t1.innerHTML += `<span class="log-info">[t=0ms] SELECT * FROM tasks WHERE id=1\n        -> assigned_to=NULL${withVersion ? ', version=0' : ''}</span>\n`;
+      t2.innerHTML += `<span class="log-info">[t=0ms] SELECT * FROM tasks WHERE id=1\n        -> assigned_to=NULL${withVersion ? ', version=0' : ''}</span>\n`;
+
+      await sleep(650);
+      t1.innerHTML += `<span class="log-info">[t=1ms] if (assignedTo != null) -> FALSE (ok!)</span>\n`;
+      t2.innerHTML += `<span class="log-info">[t=1ms] if (assignedTo != null) -> FALSE (ok!)</span>\n`;
+
+      await sleep(650);
+      if (!withVersion) {
+        t1.innerHTML += `<span class="log-ok">[t=2ms] UPDATE tasks SET assigned_to='alice' WHERE id=1 -> 1 row ✔ (200 OK)</span>\n`;
+        owner.textContent = "'alice'"; status.textContent = 'IN_PROGRESS';
+        await sleep(500);
+        t2.innerHTML += `<span class="log-err">[t=3ms] UPDATE tasks SET assigned_to='bob' WHERE id=1 -> 1 row ✔ (200 OK?!)</span>\n`;
+        owner.textContent = "'bob'";
+        sum.innerHTML = `<span class="log-err">💥 RACE CONDITION (LOST UPDATE)! Both alice AND bob got HTTP 200 OK, and bob silently overwrote alice!</span>`;
+      } else {
+        t1.innerHTML += `<span class="log-ok">[t=2ms] UPDATE tasks SET assigned_to='alice', version=1\n        WHERE id=1 AND version=0 -> 1 row ✔ (200 OK)</span>\n`;
+        owner.textContent = "'alice'"; status.textContent = 'IN_PROGRESS'; ver.textContent = '1';
+        await sleep(550);
+        t2.innerHTML += `<span class="log-warn">[t=3ms] UPDATE tasks SET assigned_to='bob', version=1\n        WHERE id=1 AND version=0 -> 0 rows updated!</span>\n`;
+        t2.innerHTML += `<span class="log-warn">⛔ ObjectOptimisticLockingFailureException -> HTTP 409 Conflict</span>`;
+        sum.innerHTML = `<span class="log-ok">🛡️ SAFE! @Version Optimistic Locking guaranteed EXACTLY 1 winner (alice = 200 OK) and rejected bob cleanly with HTTP 409 Conflict!</span>`;
+      }
+    }
+  </script>
+</body>
+</html>

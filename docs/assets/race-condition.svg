@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 290" width="100%" height="290">
+  <defs>
+    <linearGradient id="bg3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="920" height="290" rx="14" fill="url(#bg3)"/>
+  <text x="24" y="34" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">
+    Step 6 Race Condition: Naive Claim (Lost Update) vs. @Version Optimistic Locking
+  </text>
+
+  <!-- LEFT PANEL: BUGGY -->
+  <rect x="24" y="54" width="424" height="214" rx="10" fill="#1e1b2e" stroke="#ef4444" stroke-width="1.5"/>
+  <text x="42" y="80" fill="#fca5a5" font-family="system-ui, sans-serif" font-size="13" font-weight="700">
+    ❌ WITHOUT @Version (Race Condition!)
+  </text>
+  <g font-family="monospace" font-size="11">
+    <text x="42" y="110" fill="#38bdf8">Thread A (alice): READ task#1 -> assigned=null</text>
+    <text x="42" y="132" fill="#f472b6">Thread B (bob)  : READ task#1 -> assigned=null</text>
+    <text x="42" y="162" fill="#38bdf8">Thread A (alice): UPDATE assigned='alice' ✔ 200</text>
+    <text x="42" y="186" fill="#f472b6">Thread B (bob)  : UPDATE assigned='bob'   ✔ 200</text>
+  </g>
+  <rect x="42" y="206" width="388" height="44" rx="8" fill="#450a0a" stroke="#ef4444" stroke-width="1"/>
+  <text x="236" y="225" text-anchor="middle" fill="#fecaca" font-family="system-ui, sans-serif" font-size="12" font-weight="700">
+    💥 LOST UPDATE! Both got 200 OK!
+  </text>
+  <text x="236" y="242" text-anchor="middle" fill="#fca5a5" font-family="system-ui, sans-serif" font-size="10">
+    Bob silently overwrote Alice's claim in the database.
+  </text>
+  <circle cx="425" cy="75" r="5" fill="#ef4444">
+    <animate attributeName="opacity" values="1;0.2;1" dur="1.2s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- RIGHT PANEL: FIXED -->
+  <rect x="472" y="54" width="424" height="214" rx="10" fill="#0f2922" stroke="#10b981" stroke-width="1.5"/>
+  <text x="490" y="80" fill="#6ee7b7" font-family="system-ui, sans-serif" font-size="13" font-weight="700">
+    ✅ WITH @Version (JPA Optimistic Locking)
+  </text>
+  <g font-family="monospace" font-size="11">
+    <text x="490" y="110" fill="#38bdf8">Thread A: READ task#1 -> version=0, assigned=null</text>
+    <text x="490" y="132" fill="#f472b6">Thread B: READ task#1 -> version=0, assigned=null</text>
+    <text x="490" y="162" fill="#34d399">Thread A: UPDATE ... SET v=1 WHERE id=1 AND v=0 ✔</text>
+    <text x="490" y="186" fill="#fbbf24">Thread B: UPDATE ... SET v=1 WHERE id=1 AND v=0 ✗</text>
+  </g>
+  <rect x="490" y="206" width="388" height="44" rx="8" fill="#064e3b" stroke="#34d399" stroke-width="1"/>
+  <text x="684" y="225" text-anchor="middle" fill="#a7f3d0" font-family="system-ui, sans-serif" font-size="12" font-weight="700">
+    🛡️ SAFE! Alice wins (200) · Bob gets 409 Conflict
+  </text>
+  <text x="684" y="242" text-anchor="middle" fill="#6ee7b7" font-family="system-ui, sans-serif" font-size="10">
+    0 rows updated -> ObjectOptimisticLockingFailureException -> HTTP 409
+  </text>
+  <circle cx="873" cy="75" r="5" fill="#34d399">
+    <animate attributeName="opacity" values="1;0.3;1" dur="1.6s" repeatCount="indefinite"/>
+  </circle>
+</svg>
