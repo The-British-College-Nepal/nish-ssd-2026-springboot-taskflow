@@ -53,7 +53,7 @@ class Step6RaceConditionTest {
         AtomicInteger successCount = new AtomicInteger(0);
         AtomicInteger conflictCount = new AtomicInteger(0);
 
-        List<Future<?>> futures = users.stream().map(user -> executor.submit(() -> {
+        List<Future<?>> futures = users.stream().<Future<?>>map(user -> executor.submit(() -> {
             readyLatch.countDown();
             try {
                 startGun.await(); // All 6 threads fire at the exact same millisecond!
