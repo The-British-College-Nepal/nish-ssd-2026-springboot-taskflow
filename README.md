@@ -1,13 +1,13 @@
 # 🚀 TaskFlow API — Spring Boot + Java 25 + AI Interactive Lab
 
 ```
-Progress: [█████████░░░░░░░░░] Step 3 of 6 — Active: Task 3 (Spring Data JPA & H2)
+Progress: [████████████░░░░░░] Step 4 of 6 — Active: Task 4 (Swagger Docs & Actuator)
 ```
 
 - [x] **Step 1:** First REST API & IoC Basics
 - [x] **Step 2:** Layered CRUD, Java Records & Validation
-- [ ] **Step 3:** Persistence with Spring Data JPA & H2 — *See open [Issue](../../issues)*
-- [ ] **Step 4:** OpenAPI Docs & Actuator
+- [x] **Step 3:** Persistence with Spring Data JPA & H2
+- [ ] **Step 4:** OpenAPI Docs & Actuator — *See open [Issue](../../issues)*
 - [ ] **Step 5:** Authentication & Authorization (Spring Security 6)
 - [ ] **Step 6:** Concurrency & Race Condition Fix (`@Version`)
 
