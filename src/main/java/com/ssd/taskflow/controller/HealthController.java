@@ -21,7 +21,10 @@ public class HealthController {
 
     @GetMapping("/health")
     public Map<String, Object> health() {
-        // TODO (Step 1): Replace this with the required JSON map!
-        throw new UnsupportedOperationException("TODO (Step 1): Implement GET /api/health");
+        return Map.of(
+                "status", "UP",
+                "service", "taskflow",
+                "javaVersion", System.getProperty("java.version")
+        );
     }
 }
