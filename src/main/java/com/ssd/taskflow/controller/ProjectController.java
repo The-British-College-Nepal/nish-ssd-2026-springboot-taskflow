@@ -32,20 +32,18 @@ public class ProjectController {
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Project> createProject(@Valid @RequestBody CreateProjectRequest request) {
-        // TODO (Step 3): Save a new Project and return HTTP 201 Created
-        throw new UnsupportedOperationException("TODO (Step 3): Implement POST /api/projects");
+        Project saved = projectRepository.save(new Project(request.name(), request.description()));
+        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
     @GetMapping
     public List<Project> getAllProjects() {
-        // TODO (Step 3): Return projectRepository.findAll()
-        throw new UnsupportedOperationException("TODO (Step 3): Implement GET /api/projects");
+        return projectRepository.findAll();
     }
 
     @GetMapping("/{id}/tasks")
     public List<TaskResponse> getProjectTasks(@PathVariable Long id) {
-        // TODO (Step 3): Return taskService.getTasksByProject(id)
-        throw new UnsupportedOperationException("TODO (Step 3): Implement GET /api/projects/{id}/tasks");
+        return taskService.getTasksByProject(id);
     }
 
     @DeleteMapping("/{id}")
