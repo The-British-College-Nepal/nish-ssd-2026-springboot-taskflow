@@ -2,6 +2,8 @@ package com.ssd.taskflow.service;
 
 import com.ssd.taskflow.dto.CreateTaskRequest;
 import com.ssd.taskflow.dto.TaskResponse;
+import com.ssd.taskflow.exception.TaskNotFoundException;
+import com.ssd.taskflow.model.Task;
 import com.ssd.taskflow.model.TaskStatus;
 import com.ssd.taskflow.repository.ProjectRepository;
 import com.ssd.taskflow.repository.TaskRepository;
@@ -33,41 +35,43 @@ public class TaskService {
 
     @Transactional
     public TaskResponse createTask(CreateTaskRequest request) {
-        // TODO (Step 2 & Step 3):
-        // 1. Create a new Task from request (default status to TaskStatus.TODO if null)
-        // 2. If request.projectId() != null, look up Project via projectRepository (throw ProjectNotFoundException if missing)
-        // 3. Save via taskRepository and return TaskResponse.from(saved)
-        throw new UnsupportedOperationException("TODO (Step 2): Implement createTask()");
+        // The Task constructor defaults a null status to TaskStatus.TODO.
+        Task task = new Task(request.title(), request.description(), request.status(), request.dueDate());
+        return TaskResponse.from(taskRepository.save(task));
     }
 
     @Transactional(readOnly = true)
     public List<TaskResponse> getAllTasks(TaskStatus status) {
-        // TODO (Step 2 & Step 3):
-        // If status != null, return taskRepository.findByStatus(status);
-        // otherwise return taskRepository.findAll();
-        // Map each Task to TaskResponse.from(task).
-        throw new UnsupportedOperationException("TODO (Step 2): Implement getAllTasks()");
+        List<Task> tasks = (status != null)
+                ? taskRepository.findByStatus(status)
+                : taskRepository.findAll();
+        return tasks.stream().map(TaskResponse::from).toList();
     }
 
     @Transactional(readOnly = true)
     public TaskResponse getTaskById(Long id) {
-        // TODO (Step 2):
-        // Find by id or throw new TaskNotFoundException(id).
-        throw new UnsupportedOperationException("TODO (Step 2): Implement getTaskById()");
+        return TaskResponse.from(findTask(id));
     }
 
     @Transactional
     public TaskResponse updateTask(Long id, CreateTaskRequest request) {
-        // TODO (Step 2):
-        // Find existing task (or throw TaskNotFoundException), update fields, save, and return TaskResponse.
-        throw new UnsupportedOperationException("TODO (Step 2): Implement updateTask()");
+        Task task = findTask(id);
+        task.setTitle(request.title());
+        task.setDescription(request.description());
+        task.setDueDate(request.dueDate());
+        // Status is a required column, so an omitted status keeps the current value.
+        if (request.status() != null) {
+            task.setStatus(request.status());
+        }
+        return TaskResponse.from(taskRepository.save(task));
     }
 
     @Transactional
     public void deleteTask(Long id) {
-        // TODO (Step 2):
-        // Verify task exists (or throw TaskNotFoundException), then deleteById(id).
-        throw new UnsupportedOperationException("TODO (Step 2): Implement deleteTask()");
+        if (!taskRepository.existsById(id)) {
+            throw new TaskNotFoundException(id);
+        }
+        taskRepository.deleteById(id);
     }
 
     @Transactional(readOnly = true)
@@ -88,5 +92,10 @@ public class TaskService {
         // EXPERIMENT: Run Step6RaceConditionTest BEFORE adding @Version to Task.java — watch it FAIL!
         // Then add @Version to Task.java and re-run — watch Optimistic Locking save the day!
         throw new UnsupportedOperationException("TODO (Step 6): Implement claimTask()");
+    }
+
+    private Task findTask(Long id) {
+        return taskRepository.findById(id)
+                .orElseThrow(() -> new TaskNotFoundException(id));
     }
 }

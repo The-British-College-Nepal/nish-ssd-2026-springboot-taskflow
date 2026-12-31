@@ -31,35 +31,29 @@ public class TaskController {
 
     @PostMapping
     public ResponseEntity<TaskResponse> createTask(@Valid @RequestBody CreateTaskRequest request) {
-        // TODO (Step 2): Call taskService.createTask(request) and return HTTP 201 Created
-        throw new UnsupportedOperationException("TODO (Step 2): Implement POST /api/tasks");
+        return ResponseEntity.status(HttpStatus.CREATED).body(taskService.createTask(request));
     }
 
     @GetMapping
     public List<TaskResponse> getAllTasks(@RequestParam(required = false) TaskStatus status) {
-        // TODO (Step 2 & 3): Return taskService.getAllTasks(status)
-        throw new UnsupportedOperationException("TODO (Step 2): Implement GET /api/tasks");
+        return taskService.getAllTasks(status);
     }
 
     @GetMapping("/{id}")
     public TaskResponse getTaskById(@PathVariable Long id) {
-        // TODO (Step 2): Return taskService.getTaskById(id)
-        throw new UnsupportedOperationException("TODO (Step 2): Implement GET /api/tasks/{id}");
+        return taskService.getTaskById(id);
     }
 
     @PutMapping("/{id}")
     public TaskResponse updateTask(@PathVariable Long id, @Valid @RequestBody CreateTaskRequest request) {
-        // TODO (Step 2): Return taskService.updateTask(id, request)
-        throw new UnsupportedOperationException("TODO (Step 2): Implement PUT /api/tasks/{id}");
+        return taskService.updateTask(id, request);
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteTask(@PathVariable Long id) {
-        // TODO (Step 2 & Step 5): Call taskService.deleteTask(id)
-        // Note: In Step 5, @PreAuthorize("hasRole('ADMIN')") ensures only ADMIN can delete tasks!
-        throw new UnsupportedOperationException("TODO (Step 2): Implement DELETE /api/tasks/{id}");
+        taskService.deleteTask(id);
     }
 
     @PostMapping("/{id}/claim")
