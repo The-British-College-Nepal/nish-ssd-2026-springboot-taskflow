@@ -40,9 +40,12 @@ public class Task {
     @JoinColumn(name = "project_id")
     private Project project;
 
-    // TODO (Step 6): Add @Version here to enable JPA Optimistic Locking!
-    // @Version
-    // private Long version;
+    /**
+     * Optimistic locking: Hibernate adds "WHERE version = ?" to each UPDATE, so a stale write
+     * matches no rows and fails instead of silently overwriting another user's claim.
+     */
+    @Version
+    private Long version;
 
     public Task() {
     }

@@ -58,9 +58,7 @@ public class TaskController {
 
     @PostMapping("/{id}/claim")
     public TaskResponse claimTask(@PathVariable Long id, Authentication authentication) {
-        // TODO (Step 6):
-        // Extract username: String username = (authentication != null) ? authentication.getName() : "anonymous";
-        // Return taskService.claimTask(id, username);
-        throw new UnsupportedOperationException("TODO (Step 6): Implement POST /api/tasks/{id}/claim");
+        String username = (authentication != null) ? authentication.getName() : "anonymous";
+        return taskService.claimTask(id, username);
     }
 }
